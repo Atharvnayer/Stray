@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1622" />
+    <meta name="description" content="Neon Whispers — a peaceful third-person exploration game through an overgrown, neon-lit city at dusk." />
+    <title>Neon Whispers — a quiet city to get lost in</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1622'/%3E%3Cpath d='M16 24l6 6c3-2 7-3 10-3s7 1 10 3l6-6 2 14c0 9-8 14-18 14S14 47 14 38z' fill='%23ffb35c'/%3E%3Ccircle cx='25' cy='35' r='2.4' fill='%230b1622'/%3E%3Ccircle cx='39' cy='35' r='2.4' fill='%230b1622'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="Neon Whispers game view"></canvas>
+
+      <!-- Title screen -->
+      <section id="title-screen" aria-label="Title screen">
+        <div class="title-shade"></div>
+        <div class="title-top">
+          <span class="title-kicker"><i class="k-dot"></i> A quiet city to get lost in</span>
+          <span class="title-build">EVENING EDITION · 18:42</span>
+        </div>
+        <div class="title-main">
+          <p class="title-eyebrow">A small cat. An overgrown city. Nowhere to be.</p>
+          <h1 class="title-logo" aria-label="Neon Whispers">
+            <span class="logo-neon">NEON</span>
+            <span class="logo-whispers">Whispers</span>
+          </h1>
+          <p class="title-blurb">
+            Rain on warm stone, lanterns strung between old towers, and a garden
+            growing through every forgotten arcade. Wander until the windows glow.
+          </p>
+          <div class="title-actions">
+            <button id="start-btn" type="button">Start</button>
+            <span class="title-note">Best with headphones · Takes a moment to wake the city</span>
+          </div>
+        </div>
+        <div class="title-bottom">
+          <ul class="title-keys">
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>wander</span></li>
+            <li><kbd>Shift</kbd><span>pounce</span></li>
+            <li><kbd>Space</kbd><span>leap</span></li>
+            <li><kbd>Mouse</kbd><span>look around</span></li>
+            <li><kbd>E</kbd><span>meow</span></li>
+          </ul>
+          <p class="title-motto">No enemies. No missions. No timers. Just the city.</p>
+        </div>
+      </section>
+
+      <!-- In-game HUD -->
+      <section id="hud" class="is-hidden" aria-label="Heads-up display">
+        <div class="hud-left">
+          <div class="brand-mini"><span class="brand-star">✦</span> NEON WHISPERS</div>
+          <div class="zone-now">
+            <span class="zone-cap">NOW WANDERING</span>
+            <span class="zone-name" id="hud-zone">Lantern Lane</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="chip" id="time-chip" title="The evening drifts on its own">
+            <span class="chip-glyph" id="time-glyph">☼</span>
+            <span class="chip-text" id="time-text">Golden hour · 18:42</span>
+          </div>
+          <div class="chip" id="weather-chip" title="Press R to call or hush the rain">
+            <span class="chip-glyph" id="weather-glyph">☁</span>
+            <span class="chip-text" id="weather-text">Clear skies</span>
+          </div>
+          <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound (M)">♪</button>
+          <button id="help-btn" class="icon-btn" type="button" aria-label="Show help" title="Help (?)">?</button>
+          <button id="photo-btn" class="icon-btn" type="button" aria-label="Toggle photo mode" title="Photo mode (P)">◉</button>
+        </div>
+
+        <div id="zone-banner" class="zone-banner" aria-live="polite">
+          <span class="zone-banner-cap">A QUIET DISCOVERY</span>
+          <h2 id="zone-banner-title">Lantern Lane</h2>
+          <p id="zone-banner-sub">Rain-washed neon and the smell of night noodles</p>
+        </div>
+
+        <div id="toast" class="toast"></div>
+
+        <div class="hud-bottom">
+          <div class="hint-card" id="key-hints">
+            <div class="hint-row"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><em>wander</em></div>
+            <div class="hint-row"><span><kbd>Shift</kbd></span><em>run</em></div>
+            <div class="hint-row"><span><kbd>Space</kbd></span><em>leap</em></div>
+            <div class="hint-row"><span><kbd>Drag</kbd><span class="hint-or">or</span><kbd>Click</kbd></span><em>look</em></div>
+            <div class="hint-row"><span><kbd>E</kbd></span><em>meow</em></div>
+            <div class="hint-row"><span><kbd>R</kbd><kbd>T</kbd></span><em>rain · time</em></div>
+          </div>
+          <div class="whisper-card">
+            <span class="whisper-mark">✦</span>
+            <div>
+              <span class="whisper-title" id="whisper-count">0 / 9 quiet places found</span>
+              <span class="whisper-sub" id="whisper-latest">Every corner is its own small story</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Touch controls -->
+        <div id="touch-ui" aria-hidden="true">
+          <div id="joy-zone" class="joy-zone">
+            <div class="joy-base"><div class="joy-knob" id="joy-knob"></div></div>
+          </div>
+          <div class="touch-actions">
+            <button id="touch-run" class="touch-btn touch-run" type="button">RUN</button>
+            <button id="touch-meow" class="touch-btn touch-small" type="button">MEOW</button>
+            <button id="touch-jump" class="touch-btn touch-jump" type="button">LEAP</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Help panel -->
+      <aside id="help-panel" class="help-panel is-hidden" aria-label="How to wander">
+        <button class="help-close" id="help-close" type="button" aria-label="Close help">×</button>
+        <span class="help-kicker">HOW TO WANDER</span>
+        <h2>There is no wrong way.</h2>
+        <div class="help-grid">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Walk (arrows work too)</span></div>
+          <div><kbd>Shift</kbd><span>Run — or hold to pounce</span></div>
+          <div><kbd>Space</kbd><span>Leap onto crates, awnings and rooftops</span></div>
+          <div><kbd>Mouse</kbd><span>Drag to look · click the world to capture the mouse · wheel to zoom</span></div>
+          <div><kbd>E</kbd><span>Meow softly (other cats may answer)</span></div>
+          <div><kbd>R</kbd><span>Call or hush the rain</span></div>
+          <div><kbd>T</kbd><span>Let time drift forward</span></div>
+          <div><kbd>P</kbd><span>Photo mode — hide all interface</span></div>
+          <div><kbd>M</kbd><span>Mute / unmute sound</span></div>
+          <div><kbd>H</kbd><span>Hide or show the HUD</span></div>
+        </div>
+        <div class="help-tip">
+          <span>✦</span>
+          <p>Look for the iron stairway in Ember Market. It climbs to the Night Owl roof, and a lantern bridge crosses from there to a hidden garden above the street. The old arcade across from it has a second door on Aurora Row.</p>
+        </div>
+        <p class="help-foot">Progress saves itself in this browser — the city remembers where you last sat.</p>
+      </aside>
+
+      <!-- Loading veil -->
+      <div id="loading">
+        <div class="loading-inner">
+          <span class="loading-star">✦</span>
+          <span class="loading-title">Neon Whispers</span>
+          <span class="loading-sub" id="loading-sub">Lighting the lanterns…</span>
+          <div class="loading-bar"><i id="loading-fill"></i></div>
+        </div>
+      </div>
+
+      <div id="photo-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
