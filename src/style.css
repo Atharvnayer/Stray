@@ -549,6 +549,17 @@ body.hud-off #hud { opacity: 0 !important; }
   font-size: 0.75rem;
 }
 .sensitivity-control input { flex: 1; accent-color: #ffad68; touch-action: auto; }
+.brightness-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  color: rgba(247, 234, 210, 0.72);
+  font-size: 0.75rem;
+}
+.brightness-control > span { display: flex; justify-content: space-between; }
+.brightness-control output { color: #ffcf9c; font-variant-numeric: tabular-nums; }
+.brightness-control input { width: 100%; accent-color: #9dc7dc; touch-action: auto; }
 
 /* ───────────────────────── Touch UI ───────────────────────── */
 

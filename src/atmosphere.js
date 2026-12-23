@@ -68,7 +68,7 @@ export function createAtmosphere(renderer, scene, camera) {
   scene.add(sky);
 
   // Lights
-  const hemi = new THREE.HemisphereLight(0x9bc5ef, 0x46463a, 1.02);
+  const hemi = new THREE.HemisphereLight(0x9bc5ef, 0x5a5a50, 1.42);
   scene.add(hemi);
 
   const sun = new THREE.DirectionalLight(0xffc487, 1.38);
@@ -85,7 +85,7 @@ export function createAtmosphere(renderer, scene, camera) {
   scene.add(sun.target);
 
   // A soft fill from the opposite side (teal city bounce)
-  const fill = new THREE.DirectionalLight(0x79c8d6, 0.34);
+  const fill = new THREE.DirectionalLight(0x79c8d6, 0.62);
   fill.position.set(-50, 30, -30);
   scene.add(fill);
 
@@ -173,23 +173,29 @@ export function createAtmosphere(renderer, scene, camera) {
     sun.intensity = (0.15 + day * 1.35) * (1 - state.rainMix * 0.45);
     sun.color.copy(new THREE.Color(0xfff2d8)).lerp(new THREE.Color(0xffa86a), duskness * 0.7).lerp(new THREE.Color(0x8899bb), nightness * 0.5);
 
-    hemi.intensity = (0.34 + day * 0.78) * (1 - state.rainMix * 0.35);
-    hemi.color.copy(new THREE.Color(0xbad8ff)).lerp(new THREE.Color(0x9fb0d8), duskness).lerp(new THREE.Color(0x4f6e93), nightness);
-    hemi.groundColor.copy(new THREE.Color(0x6a6a4a)).lerp(new THREE.Color(0x2a3340), nightness);
+    const brightness = THREE.MathUtils.clamp((state.brightness ?? 100) / 100, 0.5, 2.0);
+    hemi.intensity = ((0.92 + day * 0.72) * (1 - state.rainMix * 0.22)) * THREE.MathUtils.lerp(0.78, 1.12, (brightness - 0.5) / 1.5);
+    hemi.color.copy(new THREE.Color(0xc3ddff)).lerp(new THREE.Color(0xa7b5df), duskness).lerp(new THREE.Color(0x7897bd), nightness);
+    hemi.groundColor.copy(new THREE.Color(0x77764f)).lerp(new THREE.Color(0x3b4652), nightness);
 
-    fill.intensity = (0.16 + nightness * 0.24 + duskness * 0.18) * (1 - state.rainMix * 0.3);
+    fill.intensity = ((0.38 + nightness * 0.46 + duskness * 0.24) * (1 - state.rainMix * 0.22)) * THREE.MathUtils.lerp(0.78, 1.12, (brightness - 0.5) / 1.5);
     fill.color.copy(new THREE.Color(0x7fc8d8)).lerp(new THREE.Color(0x5a8fb8), nightness);
 
     // Fog
     const fogColor = new THREE.Color(0xb8cfe0).lerp(new THREE.Color(0x7a6a7a), duskness).lerp(new THREE.Color(0x091a28), nightness);
     fogColor.lerp(new THREE.Color(0x5a6a76), state.rainMix * 0.55);
     scene.fog.color.copy(fogColor);
-    scene.fog.density = (0.0072 + nightness * 0.0052 + (1 - day) * 0.0025) + state.rainMix * 0.006;
+    scene.fog.density = (0.0058 + nightness * 0.0034 + (1 - day) * 0.0018) + state.rainMix * 0.0048;
 
-    // Exposure-ish feel via renderer tone mapping exposure
+    // Exposure is scaled later by the persisted whole-game brightness setting.
     renderer.toneMappingExposure = (1.05 + day * 0.38 - nightness * 0.18 - state.rainMix * 0.10);
 
     return { day, nightness, duskness, rainMix: state.rainMix };
+  }
+
+  function setBrightness(percent) {
+    const pct = THREE.MathUtils.clamp(Number(percent) || 100, 50, 200);
+    state.brightness = pct;
   }
 
   function labelForPhase(phase) {
@@ -210,5 +216,5 @@ export function createAtmosphere(renderer, scene, camera) {
     return { label: `${name} · ${timeStr}`, glyph, hour, p };
   }
 
-  return { state, sky, hemi, sun, fill, update, labelForPhase };
+  return { state, sky, hemi, sun, fill, update, labelForPhase, setBrightness };
 }

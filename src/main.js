@@ -77,6 +77,8 @@ const gradePass = new ShaderPass({
     uWarmth: { value: 0.08 },
     uSaturation: { value: 1.08 },
     uContrast: { value: 1.04 },
+    uBrightness: { value: 1.0 },
+    uLift: { value: 0.0 },
     uRain: { value: 0 },
   },
   vertexShader: `
@@ -90,6 +92,8 @@ const gradePass = new ShaderPass({
     uniform float uWarmth;
     uniform float uSaturation;
     uniform float uContrast;
+    uniform float uBrightness;
+    uniform float uLift;
     uniform float uRain;
     varying vec2 vUv;
 
@@ -112,6 +116,10 @@ const gradePass = new ShaderPass({
       col = mix(col, col * mix(shadows * 2.2, highs, smoothstep(0.15, 0.9, l)), 0.18);
       col.r += uWarmth * 0.035;
       col.b -= uWarmth * 0.02;
+
+      // brightness adds a controlled gamma-like lift rather than a flat white overlay
+      col *= uBrightness;
+      col += uLift * (1.0 - col);
 
       // rain desaturates slightly
       col = applySaturation(col, uSaturation - uRain * 0.16);
@@ -474,9 +482,16 @@ function frame(now) {
   }
 
   // Post FX uniforms
+  const brightness = THREE.MathUtils.clamp(input.brightness / 100, 0.5, 2.0);
+  atmosphere.setBrightness(input.brightness);
+  const baseExposure = 1.05 + skyInfo.day * 0.38 - skyInfo.nightness * 0.18 - atmosphere.state.rainMix * 0.10;
+  renderer.toneMappingExposure = baseExposure * Math.pow(brightness, 0.82);
   gradePass.uniforms.uTime.value = now * 0.001;
   gradePass.uniforms.uRain.value = atmosphere.state.rainMix;
-  bloom.strength = 0.36 + (1 - skyInfo.day) * 0.16 + atmosphere.state.rainMix * 0.05;
+  gradePass.uniforms.uBrightness.value = THREE.MathUtils.lerp(0.88, 1.12, (brightness - 0.5) / 1.5);
+  gradePass.uniforms.uLift.value = THREE.MathUtils.lerp(0.018, -0.006, (brightness - 0.5) / 1.5);
+  gradePass.uniforms.uVignette.value = THREE.MathUtils.lerp(0.28, 0.36, (brightness - 0.5) / 1.5);
+  bloom.strength = (0.36 + (1 - skyInfo.day) * 0.16 + atmosphere.state.rainMix * 0.05) * THREE.MathUtils.lerp(0.92, 1.08, (brightness - 0.5) / 1.5);
   bloom.threshold = 0.72 - (1 - skyInfo.day) * 0.06;
   bloom.radius = 0.72;
 

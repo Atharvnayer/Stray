@@ -22,6 +22,11 @@ export class Input {
       if (savedSensitivity > 0) this.cameraSensitivity = savedSensitivity;
     } catch { /* storage is optional */ }
     this.cameraSensitivity = THREE.MathUtils.clamp(this.cameraSensitivity, 0.001, 0.008);
+    this.brightness = 100;
+    try {
+      const savedBrightness = Number(localStorage.getItem('neon-whispers-brightness'));
+      if (savedBrightness >= 50 && savedBrightness <= 200) this.brightness = savedBrightness;
+    } catch { /* storage is optional */ }
     this.touchJump = false;
     this.touchRun = false;
     this.touchMeow = false;
@@ -107,6 +112,17 @@ export class Input {
     const runBtn = document.getElementById('touch-run');
     const meowBtn = document.getElementById('touch-meow');
     const sensitivityControl = document.getElementById('camera-sensitivity');
+    const brightnessControl = document.getElementById('brightness');
+    const brightnessValue = document.getElementById('brightness-value');
+    if (brightnessControl) {
+      brightnessControl.value = String(this.brightness);
+      if (brightnessValue) brightnessValue.value = `${this.brightness}%`;
+      brightnessControl.addEventListener('input', () => {
+        this.brightness = THREE.MathUtils.clamp(Number(brightnessControl.value), 50, 200);
+        if (brightnessValue) brightnessValue.value = `${this.brightness}%`;
+        try { localStorage.setItem('neon-whispers-brightness', String(this.brightness)); } catch { /* storage is optional */ }
+      });
+    }
     if (sensitivityControl) {
       sensitivityControl.value = String(this.cameraSensitivity);
       sensitivityControl.addEventListener('input', () => {
