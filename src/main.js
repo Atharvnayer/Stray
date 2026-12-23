@@ -447,6 +447,7 @@ function frame(now) {
 
     const zone = world.getZoneAt(player.state.pos.x, player.state.pos.z);
     ui.announceZone(zone);
+    ui.updateMinimap(player.state.pos, player.state.yaw, cam.yaw, world);
 
     // Hide key hints after the player moves a bit
     if (!hintHidden) {

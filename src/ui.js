@@ -28,6 +28,8 @@ export class UI {
       touchCamera: document.getElementById('touch-camera'),
       whisperCount: document.getElementById('whisper-count'),
       whisperLatest: document.getElementById('whisper-latest'),
+      minimap: document.getElementById('minimap'),
+      minimapPlayer: document.getElementById('minimap-player'),
     };
 
     this.toastTimer = null;
@@ -128,6 +130,68 @@ export class UI {
   setTime(label, glyph) {
     this.els.timeChip.textContent = label;
     this.els.timeGlyph.textContent = glyph;
+  }
+
+  updateMinimap(playerPos, playerYaw, cameraYaw, world) {
+    const canvas = this.els.minimap;
+    if (!canvas || !world?.bounds) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    const range = 82;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, w * 0.49, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.fillStyle = 'rgba(11, 27, 36, 0.92)';
+    ctx.fillRect(0, 0, w, h);
+
+    // Map streets and building footprints with muted warm/cool edges.
+    ctx.strokeStyle = 'rgba(179, 212, 205, 0.10)';
+    ctx.lineWidth = 1;
+    for (let i = -120; i <= 120; i += 12) {
+      ctx.beginPath(); ctx.moveTo(cx + (i - playerPos.x) * (w / range), 0); ctx.lineTo(cx + (i - playerPos.x) * (w / range), h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, cy + (i - playerPos.z) * (h / range)); ctx.lineTo(w, cy + (i - playerPos.z) * (h / range)); ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(255, 188, 120, 0.16)';
+    ctx.lineWidth = 1.2;
+    for (const box of world.colliders || []) {
+      if ((box.maxY - box.minY) < 1.8) continue;
+      const x = cx + ((box.minX + box.maxX) * 0.5 - playerPos.x) * (w / range);
+      const z = cy + ((box.minZ + box.maxZ) * 0.5 - playerPos.z) * (h / range);
+      const bw = (box.maxX - box.minX) * (w / range);
+      const bh = (box.maxZ - box.minZ) * (h / range);
+      ctx.strokeRect(x - bw / 2, z - bh / 2, bw, bh);
+    }
+
+    ctx.fillStyle = 'rgba(111, 217, 210, 0.82)';
+    ctx.shadowColor = 'rgba(111, 217, 210, 0.55)';
+    ctx.shadowBlur = 5;
+    for (const pickup of world.pickups || []) {
+      if (!pickup?.position) continue;
+      const dx = pickup.position.x - playerPos.x;
+      const dz = pickup.position.z - playerPos.z;
+      if (Math.abs(dx) > range || Math.abs(dz) > range) continue;
+      ctx.beginPath();
+      ctx.arc(cx + dx * (w / range), cy + dz * (h / range), 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Camera-relative player heading: north remains world north.
+    const heading = playerYaw;
+    if (this.els.minimapPlayer) {
+      this.els.minimapPlayer.style.transform = `translate(-50%, -50%) rotate(${heading}rad)`;
+    }
   }
 
   setWeather(raining) {
