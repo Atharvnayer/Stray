@@ -7,8 +7,8 @@ export function createPlayer(scene) {
   scene.add(group);
 
   // ---- Cat model (stylized low-poly, readable silhouette) ----
-  const fur = new THREE.MeshLambertMaterial({ color: 0x2f2a2a });
-  const furLight = new THREE.MeshLambertMaterial({ color: 0x4a4342 });
+  const fur = new THREE.MeshLambertMaterial({ color: 0xf3f4ef });
+  const furLight = new THREE.MeshLambertMaterial({ color: 0xffffff });
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x97f2a8 });
   const noseMat = new THREE.MeshLambertMaterial({ color: 0xd8a0a0 });
   const collarMat = new THREE.MeshLambertMaterial({ color: 0xc86a4a });
