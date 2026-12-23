@@ -178,9 +178,8 @@ function updateCamera(dt) {
   const look = input.consumeLookDelta();
   const zoom = input.consumeZoomDelta();
 
-  const sensitivity = 0.0032;
-  cam.targetYaw -= look.x * sensitivity;
-  cam.targetPitch -= look.y * sensitivity;
+  cam.targetYaw -= look.x * input.cameraSensitivity;
+  cam.targetPitch -= look.y * input.cameraSensitivity;
   cam.targetPitch = THREE.MathUtils.clamp(cam.targetPitch, CONFIG.camera.minPitch, CONFIG.camera.maxPitch);
   cam.targetDist += zoom * 1.8;
   cam.targetDist = THREE.MathUtils.clamp(cam.targetDist, CONFIG.camera.minDist, CONFIG.camera.maxDist);
@@ -226,10 +225,11 @@ function updateCamera(dt) {
   camera.position.lerp(adjusted, 1 - cam.modeBlend);
   camera.position.lerp(eyePos, cam.modeBlend);
 
+  const firstPersonYaw = cam.yaw + Math.PI;
   const lookOffset = new THREE.Vector3(
-    Math.sin(player.state.yaw) * Math.cos(cam.pitch),
+    Math.sin(firstPersonYaw) * Math.cos(cam.pitch),
     Math.sin(cam.pitch) * 0.75,
-    Math.cos(player.state.yaw) * Math.cos(cam.pitch)
+    Math.cos(firstPersonYaw) * Math.cos(cam.pitch)
   );
   const lookTarget = cam.modeBlend > 0.5
     ? eyePos.clone().add(lookOffset)
@@ -376,6 +376,12 @@ function handleActions() {
   }
 }
 
+// Movement keeps its original camera-relative heading throughout a held free-look,
+// then eases toward the camera's new heading after release.
+let movementCameraYaw = cam.yaw;
+let freeLookWasActive = false;
+let restoringMovementYaw = false;
+
 // ---------- Main loop ----------
 function frame(now) {
   requestAnimationFrame(frame);
@@ -390,8 +396,27 @@ function frame(now) {
   // Update world
   world.update(dt, now * 0.001, { rain: atmosphere.state.rain, playerPos: player.state.pos });
 
-  // Update player
-  player.update(dt, input, cam.yaw, world.colliders, () => 0);
+  // Update player. During free-look, movement remains relative to the camera angle
+  // from the moment LOOK was pressed; release blends the movement basis back smoothly.
+  const freeLookActive = input.touchFreeLook.active;
+  if (freeLookActive && !freeLookWasActive) {
+    movementCameraYaw = cam.yaw;
+    restoringMovementYaw = false;
+  } else if (!freeLookActive && freeLookWasActive) {
+    restoringMovementYaw = true;
+  }
+  if (!freeLookActive && restoringMovementYaw) {
+    const yawDelta = Math.atan2(Math.sin(cam.yaw - movementCameraYaw), Math.cos(cam.yaw - movementCameraYaw));
+    movementCameraYaw += yawDelta * (1 - Math.exp(-dt * 3.5));
+    if (Math.abs(yawDelta) < 0.01) {
+      movementCameraYaw = cam.yaw;
+      restoringMovementYaw = false;
+    }
+  } else if (!freeLookActive) {
+    movementCameraYaw = cam.yaw;
+  }
+  freeLookWasActive = freeLookActive;
+  player.update(dt, input, movementCameraYaw, world.colliders, () => 0);
 
   // Footstep sounds
   if (started && player.state.grounded && player.state.speed > 0.6) {

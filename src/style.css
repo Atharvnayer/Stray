@@ -540,26 +540,19 @@ body.hud-off #hud { opacity: 0 !important; }
 .help-tip span { color: var(--amber); }
 .help-tip p { margin: 0; font-family: var(--font-serif); font-style: italic; font-size: 0.88rem; line-height: 1.6; color: rgba(255, 236, 212, 0.78); }
 .help-foot { margin: 15px 0 0; font-size: 0.68rem; letter-spacing: 0.05em; color: rgba(247, 234, 210, 0.42); }
+.sensitivity-control {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  color: rgba(247, 234, 210, 0.72);
+  font-size: 0.75rem;
+}
+.sensitivity-control input { flex: 1; accent-color: #ffad68; touch-action: auto; }
 
 /* ───────────────────────── Touch UI ───────────────────────── */
 
 #touch-ui { display: none; }
-.touch-look-zone {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  top: 18%;
-  bottom: 18%;
-  width: min(42vw, 360px);
-  pointer-events: auto;
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-  background: transparent;
-}
-.touch-look-zone.is-active {
-  background: radial-gradient(circle at 24% 50%, rgba(255, 188, 112, 0.055), transparent 58%);
-}
 .joy-zone {
   z-index: 3;
   position: absolute;
@@ -612,6 +605,18 @@ body.hud-off #hud { opacity: 0 !important; }
   user-select: none;
 }
 .touch-btn:active, .touch-btn.is-down { background: rgba(255, 170, 96, 0.35); border-color: rgba(255, 210, 150, 0.7); }
+.touch-free-look {
+  right: 92px;
+  bottom: 84px;
+  width: 64px;
+  height: 64px;
+  border-color: rgba(255, 190, 125, 0.42);
+  box-shadow: 0 0 18px rgba(255, 165, 90, 0.12);
+}
+.touch-free-look.is-down {
+  background: rgba(255, 170, 96, 0.42);
+  box-shadow: 0 0 24px rgba(255, 165, 90, 0.32);
+}
 .touch-camera {
   right: 154px;
   bottom: 16px;

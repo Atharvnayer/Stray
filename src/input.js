@@ -15,6 +15,13 @@ export class Input {
     // touch
     this.touchMove = { x: 0, y: 0, active: false, id: null, startX: 0, startY: 0 };
     this.touchLook = { active: false, id: null, lastX: 0, lastY: 0 };
+    this.touchFreeLook = { active: false, id: null, lastX: 0, lastY: 0 };
+    this.cameraSensitivity = 0.0032;
+    try {
+      const savedSensitivity = Number(localStorage.getItem('neon-whispers-sensitivity'));
+      if (savedSensitivity > 0) this.cameraSensitivity = savedSensitivity;
+    } catch { /* storage is optional */ }
+    this.cameraSensitivity = THREE.MathUtils.clamp(this.cameraSensitivity, 0.001, 0.008);
     this.touchJump = false;
     this.touchRun = false;
     this.touchMeow = false;
@@ -23,7 +30,15 @@ export class Input {
 
     window.addEventListener('keydown', (e) => this.onKeyDown(e));
     window.addEventListener('keyup', (e) => this.onKeyUp(e));
-    window.addEventListener('blur', () => { this.keys.clear(); this.dragging = false; });
+    window.addEventListener('blur', () => {
+      this.keys.clear();
+      this.dragging = false;
+      this.touchMove.active = false;
+      this.touchMove.x = this.touchMove.y = 0;
+      this.touchLook.active = false;
+      this.touchFreeLook.active = false;
+      document.getElementById('touch-free-look')?.classList.remove('is-down');
+    });
 
     canvas.addEventListener('pointerdown', (e) => this.onPointerDown(e));
     window.addEventListener('pointermove', (e) => this.onPointerMove(e));
@@ -91,6 +106,14 @@ export class Input {
     const jumpBtn = document.getElementById('touch-jump');
     const runBtn = document.getElementById('touch-run');
     const meowBtn = document.getElementById('touch-meow');
+    const sensitivityControl = document.getElementById('camera-sensitivity');
+    if (sensitivityControl) {
+      sensitivityControl.value = String(this.cameraSensitivity);
+      sensitivityControl.addEventListener('input', () => {
+        this.cameraSensitivity = Number(sensitivityControl.value);
+        try { localStorage.setItem('neon-whispers-sensitivity', String(this.cameraSensitivity)); } catch { /* storage is optional */ }
+      });
+    }
     if (!joy) return;
 
     const setKnob = (dx, dy) => { knob.style.transform = `translate(${dx}px, ${dy}px)`; };
@@ -118,25 +141,55 @@ export class Input {
     };
     joy.addEventListener('pointerup', endJoy);
     joy.addEventListener('pointercancel', endJoy);
+    joy.addEventListener('lostpointercapture', endJoy);
 
-    // Dedicated left-side look pad: unrestricted horizontal drag (yaw) and vertical drag (pitch).
-    const lookZone = document.getElementById('touch-look-zone');
-    if (lookZone) {
-      lookZone.addEventListener('pointerdown', (e) => {
+    // COD-style dedicated hold-and-drag free-look button on the right.
+    const freeLookBtn = document.getElementById('touch-free-look');
+    if (freeLookBtn) {
+      freeLookBtn.addEventListener('pointerdown', (e) => {
         if (!this.enabled || e.pointerType !== 'touch') return;
         e.preventDefault();
-        this.touchLook.active = true;
-        this.touchLook.id = e.pointerId;
-        this.touchLook.lastX = e.clientX;
-        this.touchLook.lastY = e.clientY;
-        lookZone.classList.add('is-active');
-        lookZone.setPointerCapture(e.pointerId);
+        this.touchFreeLook.active = true;
+        this.touchFreeLook.id = e.pointerId;
+        this.touchFreeLook.lastX = e.clientX;
+        this.touchFreeLook.lastY = e.clientY;
+        freeLookBtn.classList.add('is-down');
+        freeLookBtn.setPointerCapture(e.pointerId);
       });
+      const endFreeLook = (e) => {
+        if (e.pointerId !== this.touchFreeLook.id) return;
+        this.touchFreeLook.active = false;
+        this.touchFreeLook.id = null;
+        freeLookBtn.classList.remove('is-down');
+      };
+      freeLookBtn.addEventListener('pointerup', endFreeLook);
+      freeLookBtn.addEventListener('pointercancel', endFreeLook);
+      freeLookBtn.addEventListener('lostpointercapture', endFreeLook);
     }
+
+    // Normal right-side canvas drag remains available for standard camera control.
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (!this.enabled || e.pointerType !== 'touch') return;
+      if (e.target.closest('.joy-zone, .touch-btn, button, .help-panel')) return;
+      if (e.clientX < window.innerWidth * 0.5) return;
+      this.touchLook.active = true;
+      this.touchLook.id = e.pointerId;
+      this.touchLook.lastX = e.clientX;
+      this.touchLook.lastY = e.clientY;
+      this.canvas.setPointerCapture?.(e.pointerId);
+    });
+
     window.addEventListener('pointermove', (e) => {
+      if (this.touchFreeLook.active && e.pointerId === this.touchFreeLook.id) {
+        this.lookDelta.x += e.clientX - this.touchFreeLook.lastX;
+        this.lookDelta.y += e.clientY - this.touchFreeLook.lastY;
+        this.touchFreeLook.lastX = e.clientX;
+        this.touchFreeLook.lastY = e.clientY;
+        return;
+      }
       if (!this.touchLook.active || e.pointerId !== this.touchLook.id) return;
-      this.lookDelta.x += (e.clientX - this.touchLook.lastX) * 0.9;
-      this.lookDelta.y += (e.clientY - this.touchLook.lastY) * 0.9;
+      this.lookDelta.x += e.clientX - this.touchLook.lastX;
+      this.lookDelta.y += e.clientY - this.touchLook.lastY;
       this.touchLook.lastX = e.clientX;
       this.touchLook.lastY = e.clientY;
     }, { passive: true });
@@ -144,7 +197,6 @@ export class Input {
       if (e.pointerId !== this.touchLook.id) return;
       this.touchLook.active = false;
       this.touchLook.id = null;
-      document.getElementById('touch-look-zone')?.classList.remove('is-active');
     };
     window.addEventListener('pointerup', endLook);
     window.addEventListener('pointercancel', endLook);

@@ -101,11 +101,11 @@
 
         <!-- Touch controls -->
         <div id="touch-ui" aria-hidden="true">
-          <div id="touch-look-zone" class="touch-look-zone" aria-label="Drag to look around"></div>
           <div id="joy-zone" class="joy-zone">
             <div class="joy-base"><div class="joy-knob" id="joy-knob"></div></div>
           </div>
           <div class="touch-actions">
+            <button id="touch-free-look" class="touch-btn touch-free-look" type="button" aria-label="Hold to freely look around">LOOK</button>
             <button id="touch-camera" class="touch-btn touch-camera" type="button" aria-label="Switch camera mode">CAM</button>
             <button id="touch-run" class="touch-btn touch-run" type="button">RUN</button>
             <button id="touch-meow" class="touch-btn touch-small" type="button">MEOW</button>
@@ -132,6 +132,10 @@
           <div><kbd>V</kbd><span>Switch between third-person and first-person</span></div>
           <div><kbd>H</kbd><span>Hide or show the HUD</span></div>
         </div>
+        <label class="sensitivity-control" for="camera-sensitivity">
+          <span>Camera sensitivity</span>
+          <input id="camera-sensitivity" type="range" min="0.001" max="0.008" step="0.0005" aria-label="Camera sensitivity">
+        </label>
         <div class="help-tip">
           <span>✦</span>
           <p>Look for the iron stairway in Ember Market. It climbs to the Night Owl roof, and a lantern bridge crosses from there to a hidden garden above the street. The old arcade across from it has a second door on Aurora Row.</p>
