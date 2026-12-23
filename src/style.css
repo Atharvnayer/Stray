@@ -544,7 +544,24 @@ body.hud-off #hud { opacity: 0 !important; }
 /* ───────────────────────── Touch UI ───────────────────────── */
 
 #touch-ui { display: none; }
+.touch-look-zone {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: min(42vw, 360px);
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background: transparent;
+}
+.touch-look-zone.is-active {
+  background: radial-gradient(circle at 24% 50%, rgba(255, 188, 112, 0.055), transparent 58%);
+}
 .joy-zone {
+  z-index: 3;
   position: absolute;
   left: max(18px, env(safe-area-inset-left));
   bottom: max(24px, env(safe-area-inset-bottom));

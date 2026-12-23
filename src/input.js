@@ -119,15 +119,20 @@ export class Input {
     joy.addEventListener('pointerup', endJoy);
     joy.addEventListener('pointercancel', endJoy);
 
-    // Look pad: drag anywhere on the canvas that's not on a control
-    this.canvas.addEventListener('pointerdown', (e) => {
-      if (!this.enabled || e.pointerType !== 'touch') return;
-      if (e.target.closest('.joy-zone, .touch-btn, button, .help-panel')) return;
-      this.touchLook.active = true;
-      this.touchLook.id = e.pointerId;
-      this.touchLook.lastX = e.clientX;
-      this.touchLook.lastY = e.clientY;
-    });
+    // Dedicated left-side look pad: unrestricted horizontal drag (yaw) and vertical drag (pitch).
+    const lookZone = document.getElementById('touch-look-zone');
+    if (lookZone) {
+      lookZone.addEventListener('pointerdown', (e) => {
+        if (!this.enabled || e.pointerType !== 'touch') return;
+        e.preventDefault();
+        this.touchLook.active = true;
+        this.touchLook.id = e.pointerId;
+        this.touchLook.lastX = e.clientX;
+        this.touchLook.lastY = e.clientY;
+        lookZone.classList.add('is-active');
+        lookZone.setPointerCapture(e.pointerId);
+      });
+    }
     window.addEventListener('pointermove', (e) => {
       if (!this.touchLook.active || e.pointerId !== this.touchLook.id) return;
       this.lookDelta.x += (e.clientX - this.touchLook.lastX) * 0.9;
@@ -135,7 +140,12 @@ export class Input {
       this.touchLook.lastX = e.clientX;
       this.touchLook.lastY = e.clientY;
     }, { passive: true });
-    const endLook = (e) => { if (e.pointerId === this.touchLook.id) { this.touchLook.active = false; this.touchLook.id = null; } };
+    const endLook = (e) => {
+      if (e.pointerId !== this.touchLook.id) return;
+      this.touchLook.active = false;
+      this.touchLook.id = null;
+      document.getElementById('touch-look-zone')?.classList.remove('is-active');
+    };
     window.addEventListener('pointerup', endLook);
     window.addEventListener('pointercancel', endLook);
 
