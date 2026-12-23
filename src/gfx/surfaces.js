@@ -50,16 +50,16 @@ function makeWallCanvas(kind) {
   }
 
   const bases = {
-    teal: ['#1b4547', '#235457', '#173c41'],
-    jade: ['#2a5148', '#35655a', '#20433f'],
-    ochre: ['#7b4a35', '#8e583d', '#693f30'],
-    plum: ['#3a2c4d', '#453558', '#2d243f'],
-    concrete: ['#343f47', '#3f4b53', '#2a343c'],
-    metal: ['#1e2a32', '#26343e', '#18242c'],
-    wood: ['#3c2a21', '#4b3427', '#30221c'],
-    cream: ['#8d7a63', '#9b876e', '#7c6b58'],
-    rust: ['#5c3d32', '#6d4737', '#4a322c'],
-  }[kind] || ['#2a3c44', '#33474f', '#21323a'];
+    teal: ['#20575a', '#2a686b', '#17484d'],
+    jade: ['#315b50', '#3d705f', '#255147'],
+    ochre: ['#916044', '#a66c48', '#7a4a36'],
+    plum: ['#49375d', '#58476b', '#392d4e'],
+    concrete: ['#4a5660', '#58636b', '#39434b'],
+    metal: ['#283743', '#344854', '#202e37'],
+    wood: ['#4c3628', '#5a4030', '#3a2a22'],
+    cream: ['#a18b6d', '#b29b7b', '#8d7962'],
+    rust: ['#704936', '#81543f', '#5b3b32'],
+  }[kind] || ['#324852', '#3d5861', '#263943'];
 
   // plaster / panel base with broad tonal clouds
   x.fillStyle = bases[0];
@@ -174,10 +174,10 @@ function makeGroundCanvas(kind) {
     const r = mulberry32(991);
     for (let i = 0; i < 512 * 512; i++) {
       const v = r();
-      const base = 18 + v * 10;
-      img.data[i * 4] = base + 2;
-      img.data[i * 4 + 1] = base + 12;
-      img.data[i * 4 + 2] = base + 18;
+      const base = 10 + v * 7;
+      img.data[i * 4] = base + 1;
+      img.data[i * 4 + 1] = base + 7;
+      img.data[i * 4 + 2] = base + 11;
       img.data[i * 4 + 3] = 255;
     }
     x.putImageData(img, 0, 0);
@@ -204,10 +204,10 @@ function makeGroundCanvas(kind) {
 
   if (kind === 'pavers' || kind === 'market' || kind === 'cobble') {
     const pal = kind === 'market'
-      ? ['#5b4a42', '#66534a', '#53433d', '#6e584c', '#4c3d39', '#61504a']
+      ? ['#735b4c', '#806654', '#69564a', '#896c5b', '#62504a', '#795f51']
       : kind === 'cobble'
-        ? ['#2c3d42', '#34474b', '#26363c', '#3a4b4e', '#263b3d']
-        : ['#2b3b42', '#33454b', '#25343b', '#3a4c52', '#2e4046'];
+        ? ['#465d62', '#526b70', '#3e565a', '#5c7072', '#40595b']
+        : ['#40545c', '#4b6068', '#394b54', '#55696f', '#465960'];
     x.fillStyle = '#0d171c'; x.fillRect(0, 0, 512, 512);
     const tw = 64, th = 42.666;
     for (let row = 0; row < 12; row++) {
@@ -231,12 +231,12 @@ function makeGroundCanvas(kind) {
   }
 
   if (kind === 'plaza') {
-    x.fillStyle = '#102129'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#0b171d'; x.fillRect(0, 0, 512, 512);
     for (let gy = 0; gy < 4; gy++) {
       for (let gx = 0; gx < 4; gx++) {
         const px = gx * 128, py = gy * 128;
         const alt = (gx + gy) % 2 === 0;
-        x.fillStyle = alt ? '#243d44' : '#1d343d';
+        x.fillStyle = alt ? '#557078' : '#405962';
         x.fillRect(px + 3, py + 3, 122, 122);
         x.strokeStyle = 'rgba(255,205,150,0.16)'; x.lineWidth = 2;
         x.strokeRect(px + 9, py + 9, 110, 110);
