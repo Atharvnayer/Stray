@@ -66,6 +66,7 @@
             <span class="chip-glyph" id="weather-glyph">☁</span>
             <span class="chip-text" id="weather-text">Clear skies</span>
           </div>
+          <button id="camera-btn" class="icon-btn camera-btn" type="button" aria-label="Switch camera mode" title="Camera view (V)">◉</button>
           <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound (M)">♪</button>
           <button id="help-btn" class="icon-btn" type="button" aria-label="Show help" title="Help (?)">?</button>
           <button id="photo-btn" class="icon-btn" type="button" aria-label="Toggle photo mode" title="Photo mode (P)">◉</button>
@@ -87,6 +88,7 @@
             <div class="hint-row"><span><kbd>Drag</kbd><span class="hint-or">or</span><kbd>Click</kbd></span><em>look</em></div>
             <div class="hint-row"><span><kbd>E</kbd></span><em>meow</em></div>
             <div class="hint-row"><span><kbd>R</kbd><kbd>T</kbd></span><em>rain · time</em></div>
+            <div class="hint-row"><span><kbd>V</kbd></span><em id="camera-hint">first person</em></div>
           </div>
           <div class="whisper-card">
             <span class="whisper-mark">✦</span>
@@ -103,6 +105,7 @@
             <div class="joy-base"><div class="joy-knob" id="joy-knob"></div></div>
           </div>
           <div class="touch-actions">
+            <button id="touch-camera" class="touch-btn touch-camera" type="button" aria-label="Switch camera mode">CAM</button>
             <button id="touch-run" class="touch-btn touch-run" type="button">RUN</button>
             <button id="touch-meow" class="touch-btn touch-small" type="button">MEOW</button>
             <button id="touch-jump" class="touch-btn touch-jump" type="button">LEAP</button>
@@ -125,6 +128,7 @@
           <div><kbd>T</kbd><span>Let time drift forward</span></div>
           <div><kbd>P</kbd><span>Photo mode — hide all interface</span></div>
           <div><kbd>M</kbd><span>Mute / unmute sound</span></div>
+          <div><kbd>V</kbd><span>Switch between third-person and first-person</span></div>
           <div><kbd>H</kbd><span>Hide or show the HUD</span></div>
         </div>
         <div class="help-tip">

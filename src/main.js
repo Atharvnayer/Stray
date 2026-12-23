@@ -31,7 +31,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.16;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setClearColor(0x0b1622, 1);
@@ -52,6 +52,8 @@ const cam = {
   focus: new THREE.Vector3(0, 1.5, 0),
   targetFocus: new THREE.Vector3(0, 1.5, 0),
   shake: 0,
+  mode: 'third',
+  modeBlend: 0,
 };
 
 // ---------- Postprocessing ----------
@@ -212,8 +214,31 @@ function updateCamera(dt) {
 
   // Basic camera collision: pull camera in if blocked by a building collider
   const adjusted = avoidCameraCollision(cam.focus, desiredPos);
-  camera.position.lerp(adjusted, 1 - Math.exp(-dt * 10));
-  camera.lookAt(cam.focus);
+
+  // Smoothly blend between orbit camera and a stable head-relative view.
+  cam.modeBlend += ((cam.mode === 'first' ? 1 : 0) - cam.modeBlend) * (1 - Math.exp(-dt * 7));
+  const headPos = player.getHeadPosition();
+  const forward = new THREE.Vector3(Math.sin(player.state.yaw), 0, Math.cos(player.state.yaw));
+  const eyePos = headPos.clone();
+  eyePos.y += 0.02;
+  eyePos.addScaledVector(forward, 0.12);
+
+  camera.position.lerp(adjusted, 1 - cam.modeBlend);
+  camera.position.lerp(eyePos, cam.modeBlend);
+
+  const lookOffset = new THREE.Vector3(
+    Math.sin(player.state.yaw) * Math.cos(cam.pitch),
+    Math.sin(cam.pitch) * 0.75,
+    Math.cos(player.state.yaw) * Math.cos(cam.pitch)
+  );
+  const lookTarget = cam.modeBlend > 0.5
+    ? eyePos.clone().add(lookOffset)
+    : cam.focus;
+  camera.lookAt(lookTarget);
+
+  camera.fov += ((cam.modeBlend > 0.5 ? 68 : 58) - camera.fov) * (1 - Math.exp(-dt * 7));
+  camera.updateProjectionMatrix();
+  player.setFirstPersonVisible(cam.modeBlend < 0.92);
 }
 
 function avoidCameraCollision(origin, desired) {
@@ -304,6 +329,15 @@ ui.onTogglePhoto((forced) => {
   ui.setPhoto(next);
 });
 
+function toggleCameraMode() {
+  cam.mode = cam.mode === 'third' ? 'first' : 'third';
+  ui.setCameraMode(cam.mode);
+  ui.toast(cam.mode === 'first' ? 'First-person view' : 'Third-person view', 1400);
+}
+
+ui.onToggleCamera(toggleCameraMode);
+ui.setCameraMode(cam.mode);
+
 // Hide help on start click area interactions
 document.getElementById('help-close').addEventListener('click', () => input.canvas.focus?.());
 
@@ -315,6 +349,7 @@ function handleActions() {
   }
   if (input.wasPressed('KeyH')) ui.toggleHud();
   if (input.wasPressed('KeyP')) ui.setPhoto(!ui.isPhoto());
+  if (input.wasPressed('KeyV')) toggleCameraMode();
   if (input.wasPressed('Slash') && !input.keys.has('ShiftLeft') && !input.keys.has('ShiftRight')) {
     // '?' is shift+slash on many keyboards, handled in UI; plain slash does nothing
   }

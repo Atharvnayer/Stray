@@ -23,6 +23,9 @@ export class UI {
       helpPanel: document.getElementById('help-panel'),
       helpClose: document.getElementById('help-close'),
       photoBtn: document.getElementById('photo-btn'),
+      cameraBtn: document.getElementById('camera-btn'),
+      cameraHint: document.getElementById('camera-hint'),
+      touchCamera: document.getElementById('touch-camera'),
       whisperCount: document.getElementById('whisper-count'),
       whisperLatest: document.getElementById('whisper-latest'),
     };
@@ -35,7 +38,9 @@ export class UI {
     this._onStart = null;
     this._onToggleSound = null;
     this._onTogglePhoto = null;
+    this._onToggleCamera = null;
     this._photo = false;
+    this._cameraMode = 'third';
 
     this.els.startBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -45,6 +50,15 @@ export class UI {
     this.els.helpBtn.addEventListener('click', () => this.toggleHelp());
     this.els.helpClose.addEventListener('click', () => this.hideHelp());
     this.els.photoBtn.addEventListener('click', () => this._onTogglePhoto?.());
+    this.els.cameraBtn?.addEventListener('click', () => this._onToggleCamera?.());
+    this.els.touchCamera?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      this._onToggleCamera?.();
+      this.els.touchCamera.classList.add('is-down');
+    });
+    const clearTouchCamera = () => this.els.touchCamera?.classList.remove('is-down');
+    this.els.touchCamera?.addEventListener('pointerup', clearTouchCamera);
+    this.els.touchCamera?.addEventListener('pointercancel', clearTouchCamera);
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Escape') this.hideHelp();
@@ -55,6 +69,19 @@ export class UI {
   onStart(fn) { this._onStart = fn; }
   onToggleSound(fn) { this._onToggleSound = fn; }
   onTogglePhoto(fn) { this._onTogglePhoto = fn; }
+  onToggleCamera(fn) { this._onToggleCamera = fn; }
+
+  setCameraMode(mode) {
+    this._cameraMode = mode;
+    const first = mode === 'first';
+    this.els.cameraBtn?.classList.toggle('is-first-person', first);
+    if (this.els.cameraBtn) {
+      this.els.cameraBtn.textContent = first ? '▣' : '◉';
+      this.els.cameraBtn.title = first ? 'Switch to third-person (V)' : 'Switch to first-person (V)';
+    }
+    if (this.els.cameraHint) this.els.cameraHint.textContent = first ? 'third person' : 'first person';
+    this.els.touchCamera?.classList.toggle('is-down', first);
+  }
 
   setLoading(progress, label) {
     this.els.loadingFill.style.width = Math.round(progress * 100) + '%';

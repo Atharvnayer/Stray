@@ -390,7 +390,16 @@ export function createPlayer(scene) {
     return true;
   }
 
-  return { group, state, placeAt, update, triggerMeow };
+  function getHeadPosition(target = new THREE.Vector3()) {
+    headGroup.updateWorldMatrix(true, false);
+    return target.setFromMatrixPosition(headGroup.matrixWorld);
+  }
+
+  function setFirstPersonVisible(visible) {
+    group.visible = visible;
+  }
+
+  return { group, state, placeAt, update, triggerMeow, getHeadPosition, setFirstPersonVisible };
 }
 
 function dampAngle(current, target, lambda) {

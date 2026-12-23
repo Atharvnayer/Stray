@@ -342,6 +342,7 @@ body.pointer-locked #scene { cursor: none; }
   transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.25s;
 }
 .icon-btn:hover { background: rgba(255, 170, 95, 0.2); border-color: rgba(255, 195, 130, 0.48); color: #fff3df; transform: translateY(-1px); }
+.camera-btn.is-first-person { background: rgba(111, 230, 223, 0.18); border-color: rgba(111, 230, 223, 0.55); color: #d8fffb; }
 .icon-btn.is-off { color: rgba(250, 236, 214, 0.38); }
 
 .zone-banner {
@@ -594,6 +595,13 @@ body.hud-off #hud { opacity: 0 !important; }
   user-select: none;
 }
 .touch-btn:active, .touch-btn.is-down { background: rgba(255, 170, 96, 0.35); border-color: rgba(255, 210, 150, 0.7); }
+.touch-camera {
+  right: 154px;
+  bottom: 16px;
+  width: 54px;
+  height: 54px;
+  color: rgba(255, 240, 218, 0.95);
+}
 .touch-jump {
   right: 0; bottom: 4px;
   width: 82px; height: 82px;
