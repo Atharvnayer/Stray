@@ -7,8 +7,8 @@
     <meta name="description" content="Neon Whispers — a peaceful third-person exploration game through an overgrown, neon-lit city at dusk." />
     <title>Neon Whispers — a quiet city to get lost in</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1622'/%3E%3Cpath d='M16 24l6 6c3-2 7-3 10-3s7 1 10 3l6-6 2 14c0 9-8 14-18 14S14 47 14 38z' fill='%23ffb35c'/%3E%3Ccircle cx='25' cy='35' r='2.4' fill='%230b1622'/%3E%3Ccircle cx='39' cy='35' r='2.4' fill='%230b1622'/%3E%3C/svg%3E" />
-    <script type="module" crossorigin src="./assets/index-DXlOnIVS.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D6Plt_W6.css">
+    <script type="module" crossorigin src="./assets/index-D4rgr9q6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BRa7CqNq.css">
   </head>
   <body>
     <div id="app">
@@ -67,6 +67,7 @@
             <span class="chip-glyph" id="weather-glyph">☁</span>
             <span class="chip-text" id="weather-text">Clear skies</span>
           </div>
+          <button id="camera-btn" class="icon-btn camera-btn" type="button" aria-label="Switch camera mode" title="Camera view (V)">◉</button>
           <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle sound" title="Sound (M)">♪</button>
           <button id="help-btn" class="icon-btn" type="button" aria-label="Show help" title="Help (?)">?</button>
           <button id="photo-btn" class="icon-btn" type="button" aria-label="Toggle photo mode" title="Photo mode (P)">◉</button>
@@ -88,6 +89,7 @@
             <div class="hint-row"><span><kbd>Drag</kbd><span class="hint-or">or</span><kbd>Click</kbd></span><em>look</em></div>
             <div class="hint-row"><span><kbd>E</kbd></span><em>meow</em></div>
             <div class="hint-row"><span><kbd>R</kbd><kbd>T</kbd></span><em>rain · time</em></div>
+            <div class="hint-row"><span><kbd>V</kbd></span><em id="camera-hint">first person</em></div>
           </div>
           <div class="whisper-card">
             <span class="whisper-mark">✦</span>
@@ -104,6 +106,7 @@
             <div class="joy-base"><div class="joy-knob" id="joy-knob"></div></div>
           </div>
           <div class="touch-actions">
+            <button id="touch-camera" class="touch-btn touch-camera" type="button" aria-label="Switch camera mode">CAM</button>
             <button id="touch-run" class="touch-btn touch-run" type="button">RUN</button>
             <button id="touch-meow" class="touch-btn touch-small" type="button">MEOW</button>
             <button id="touch-jump" class="touch-btn touch-jump" type="button">LEAP</button>
@@ -126,6 +129,7 @@
           <div><kbd>T</kbd><span>Let time drift forward</span></div>
           <div><kbd>P</kbd><span>Photo mode — hide all interface</span></div>
           <div><kbd>M</kbd><span>Mute / unmute sound</span></div>
+          <div><kbd>V</kbd><span>Switch between third-person and first-person</span></div>
           <div><kbd>H</kbd><span>Hide or show the HUD</span></div>
         </div>
         <div class="help-tip">
